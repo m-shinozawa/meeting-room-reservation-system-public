@@ -1,0 +1,196 @@
+@charset "UTF-8";
+
+/* 画面全体 */
+body {
+	font-family: Arial, sans-serif;
+}
+
+/* 画面タイトル */
+h1 {
+	text-align: center;
+	font-size: 32px;
+	margin-bottom: 30px;
+}
+
+/* 参照用の日付入力欄 */
+.search-date {
+	font-size: 18px;
+	padding: 10px;
+}
+
+/* 参照ボタン */
+.search-button {
+	font-size: 18px;
+	font-weight: 500;
+	padding: 10px 40px;
+	border-radius: 5px;
+	cursor: pointer;
+}
+
+/* 予約者ボタン */
+.reservation-button {
+	font-size: 18px;
+	font-weight: 500;
+	padding: 10px 40px;
+	border-radius: 5px;
+	cursor: pointer;
+}
+
+/* 日付検索・予約ボタンを横並びにする */
+.top-actions {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+/* 予約一覧 */
+.reservation-table {
+	width: 100%;
+	border-collapse: collapse;
+	margin-top: 10px;
+	table-layout: fixed;
+}
+
+/* ヘッダー */
+.reservation-table th {
+	background-color:  #ffd6a5;
+	font-weight: 600;
+	padding: 12px;
+	border: 1px solid #ccc;
+}
+
+/* データ部分 */
+.reservation-table td {
+	background-color:#f5f5f5;
+	padding: 10px 12px;
+	border: 1px solid #ccc;
+	text-align: center;
+}
+
+/* 予約ID */
+.reservation-table th:nth-child(1),
+.reservation-table td:nth-child(1) {
+	width: 5%;
+}
+
+/* 予約日 */
+.reservation-table th:nth-child(2),
+.reservation-table td:nth-child(2) {
+	width: 10%;
+}
+
+/* 会議室名 */
+.reservation-table th:nth-child(3),
+.reservation-table td:nth-child(3) {
+	width: 10%;
+}
+
+/* 会議タイトル */
+.reservation-table th:nth-child(4),
+.reservation-table td:nth-child(4) {
+	width: 20%;
+}
+
+/* 開始時間 */
+.reservation-table th:nth-child(5),
+.reservation-table td:nth-child(5) {
+	width: 5%;
+}
+
+/* 終了時間 */
+.reservation-table th:nth-child(6),
+.reservation-table td:nth-child(6) {
+	width: 5%;
+}
+
+/* チーム名 */
+.reservation-table th:nth-child(7),
+.reservation-table td:nth-child(7) {
+	width: 20%;
+}
+
+/* 予約者名 */
+.reservation-table th:nth-child(8),
+.reservation-table td:nth-child(8) {
+	width: 25%;
+}
+
+/* 予約・詳細モーダル共通 */
+.reservation-dialog {
+	width: 480px;
+	padding: 0;
+	border: none;
+	border-radius: 10px;
+	box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+}
+
+/* モーダル背景 */
+.reservation-dialog::backdrop {
+	background-color: rgba(0, 0, 0, 0.35);
+}
+
+/* 予約・詳細モーダルの見出し */
+.reservation-dialog h2 {
+	margin: 0 0 20px 0;
+	padding: 16px 20px;
+	background-color: #ffd6a5;
+	border-radius: 10px 10px 0 0;
+	font-size: 22px;
+}
+
+/* 予約・詳細モーダルの入力項目の箇所 */
+.reservation-dialog input,
+.reservation-dialog select {
+	font-size: 16px;
+	padding: 10px;
+	padding: 8px 10px;
+	margin: 6px 0 12px 0;
+	box-sizing: border-box;
+}
+
+/* 予約登録モーダルのボタン配置 */
+.reservation-dialog-buttons {
+	display: flex;
+	justify-content: flex-end;
+	gap: 12px;
+	padding: 10px 20px 20px;
+}
+
+
+/* 予約登録モーダルのボタン */
+.dialog-ok-button,
+.dialog-close-button {
+	width: 70px;
+	font-size: 16px;
+	font-weight: 500;
+	padding: 10px 0%;
+	border-radius: 5px;
+	cursor: pointer;
+}
+
+/* 予約詳細モーダルのボタン配置 */
+.detail-dialog-buttons {
+	display: flex;
+	justify-content: flex-end;
+	align-items: center;
+	gap: 12px;
+	padding: 10px 20px 20px;
+}
+
+/* form自体の余白をなくす */
+.detail-button-form {
+	margin: 0;
+	display: flex;
+	flex-shrink: 0;
+}
+
+/* 予約詳細モーダルのボタン */
+.detail-button {
+	width: 70px;
+	flex-shrink: 0;
+	font-size: 16px;
+	font-weight: 500;
+	padding: 10px 0;
+	border-radius: 5px;
+	cursor: pointer;
+}

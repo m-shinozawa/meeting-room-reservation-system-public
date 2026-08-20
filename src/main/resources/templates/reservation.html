@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>会議室予約システム</title>
+<link rel="stylesheet" th:href="@{/css/reservation.css}">
+</head>
+<body>
+<h1>会議室予約システム</h1>
+
+<div class="top-actions">
+
+<form action="/" method="get" class="search-from">
+	<input type="date" name="targetDate" th:value="${targetDate}" class="search-date">
+	<button type="submit" class="search-button">参照</button>
+</form>
+<button type="button" class="reservation-button" onclick="document.getElementById('reservationDialog').showModal()">予約</button>
+</div>
+
+<!-- エラーメッセージ -->
+<p style="color: red" th:if="${errorMessage}" th:text="${errorMessage}"></p>
+
+<p th:if="${#lists.isEmpty(reservationList)}">
+	該当する予約はありません。
+</p>
+<!-- 予約一覧 -->
+<table border="1" class="reservation-table" th:if="${!#lists.isEmpty(reservationList)}">
+
+<h2 th:if="${!#lists.isEmpty(reservationList)}">予約一覧</h2>
+
+	<tr>
+		<th>予約ID</th>
+		<th>予約日</th>
+		<th>会議室名</th>
+		<th>会議タイトル</th>	
+		<th>開始時間</th>
+		<th>終了時間</th>
+		<th>チーム名</th>
+		<th>予約者名</th>
+	</tr>
+
+	<!-- 予約情報一覧 -->
+	<tr th:each="reservation : ${reservationList}">
+		<td>
+			<a href="javascript:void(0);" th:text="${reservation.reservationId}" th:attr="data-id=${reservation.reservationId},
+				   data-date=${reservation.reservationDate},
+				   data-room=${reservation.meetingRoom.roomName},
+				   data-room-id=${reservation.roomId},
+				   data-title=${reservation.meetingTitle},
+				   data-start=${reservation.reservationStartTime},
+				   data-end=${reservation.reservationEndTime},
+				   data-team=${reservation.teamName},
+				   data-reserver=${reservation.reserverName}" onclick="openDetailDialog(this)">
+			</a>
+		</td>
+		<td th:text="${reservation.reservationDate}"></td>
+		<td th:text="${reservation.meetingRoom.roomName}"></td>
+		<td th:text="${reservation.meetingTitle}"></td>
+		<td th:text="${reservation.reservationStartTime}"></td>
+		<td th:text="${reservation.reservationEndTime}"></td>
+		<td th:text="${reservation.teamName}"></td>
+		<td th:text="${reservation.reserverName}"></td>
+	</tr>
+</table>
+
+<!-- 予約登録モーダル -->
+<dialog id="reservationDialog" class="reservation-dialog">
+	<form method="post" action="/reservation/save">
+		<h2>予約登録</h2>
+
+		<label>予約日</label>
+		<input type="date" name="reservationDate" required><br>
+
+		<label>会議室名</label>
+		<select name="roomId" required>
+			<option th:each="room : ${roomList}"
+					th:value="${room.roomId}"
+					th:text="${room.roomName}">
+			</option>
+		</select><br>
+		
+	<label>会議タイトル</label>
+	<input type="text" name="meetingTitle" required><br>
+	
+	<label>開始時間</label>
+	<select id="reservationStartTime" name="reservationStartTime" required></select><br>
+	
+	<label>終了時間</label>
+	<select id="reservationEndTime" name="reservationEndTime" required></select><br>
+	
+	<label>チーム名</label>
+	<input type="text" name="teamName"><br>
+	
+	<label>予約者名</label>
+	<input type="text" name="reserverName" maxlength="30" required><br>
+	
+	<div class="reservation-dialog-buttons">
+	<button type="submit" class="dialog-ok-button">OK</button>
+	<button type="button"  class="dialog-close-button" onclick="document.getElementById('reservationDialog').close()">閉じる</button>
+	</div>
+	</form>
+</dialog>
+
+<!-- 編集モーダル -->
+<dialog id="detailDialog" class="reservation-dialog">
+	<form action="/reservation/update" method="post">
+
+	<h2>予約詳細</h2>
+
+	<label>予約ID</label>
+	<input type="text" id="detailReservationId" name="reservationId" readonly><br>
+	
+	<label>予約日</label>
+	<input type="date" id="detailReservationDate" name="reservationDate" readonly><br>
+	
+	<label>会議室</label>
+	<input type="text" id="detailMeetingRoomName" name="meetingRoomName" readonly><br>
+	<input type="hidden" id="detailRoomId" name="roomId">
+	
+	<label>会議タイトル</label>
+	<input type="text" id="detailMeetingTitle" name="meetingTitle" readonly><br>
+	
+	<label>開始時間</label>
+	<select id="detailReservationStartTime" name="reservationStartTime" disabled></select><br>
+	
+	<label>終了時間</label>
+	<select id="detailReservationEndTime" name="reservationEndTime" disabled></select><br>
+	
+	<label>チーム名</label>
+	<input type="text" id="detailReservationTeamName" name="teamName" readonly><br>
+	
+	<label>予約者名</label>
+	<input type="text" id="detailReserverName" name="reserverName" readonly><br>
+
+	<div class="detail-dialog-buttons">
+	<button type="button" id="editButton" class="detail-button" onclick="enableEdit()">編集</button>
+	<button type="submit" id="updateButton" class="detail-button" disabled>更新</button>
+	</form>
+	
+	<form action="/reservation/delete" method="post" class="detail-button-form"
+		  onsubmit="return confirm('この予約を削除しますか？');">
+		
+		<input type="hidden" id="deleteReservationId" name="reservationId">
+		 <button type="submit" class="detail-button" id="deleteButton">削除</button>		 
+	</form>
+
+	<button type="button" class="detail-button" onclick="document.getElementById('detailDialog').close()">閉じる</button>
+	</div>
+
+</dialog>
+<script th:src="@{/js/reservation.js}"></script>		
+</body>
+</html>
