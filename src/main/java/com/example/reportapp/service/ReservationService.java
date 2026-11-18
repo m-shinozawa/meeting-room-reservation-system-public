@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.example.reportapp.entity.Reservation;
+import com.example.reportapp.exception.ReservationBusinessException;
 import com.example.reportapp.repository.ReservationRepository;
 
 @Service
@@ -44,32 +45,8 @@ public class ReservationService {
 	 */
 	public void saveReservation(Reservation reservation) {
 
-		// 予約者名の文字数チャック
-		if (reservation.getReserverName() != null && reservation.getReserverName().length() > 30) {
-			throw new IllegalArgumentException("予約者名は30文字以内で入力してください。");
-		}
-
-		// 過去日付チェック
-		if (reservation.getReservationDate().isBefore(LocalDate.now())) {
-			throw new IllegalArgumentException("過去の日付は予約できません。");
-		}
-
-		// 終了時間は開始時間より後であることをチェック
-		if (!reservation.getReservationEndTime()
-				.isAfter(reservation.getReservationStartTime())) {
-
-			throw new IllegalArgumentException("終了時間は開始時間より後を入力してください。");
-		}
-
-		// 予約開始日時を生成
-		LocalDateTime reservationStartLocalDateTime = LocalDateTime.of(
-				reservation.getReservationDate(),
-				reservation.getReservationStartTime());
-
-		// 現在時刻より前の予約チェック
-		if (reservationStartLocalDateTime.isBefore(LocalDateTime.now())) {
-			throw new IllegalArgumentException("現在時刻より前の予約はできません。");
-		}
+		// 予約情報のチェック
+		validateReservation(reservation);
 
 		// 同一日・同一会議室での重複予約チェック
 		if (reservationRepository.existsOverlappingReservation(
@@ -77,7 +54,9 @@ public class ReservationService {
 				reservation.getRoomId(),
 				reservation.getReservationStartTime(),
 				reservation.getReservationEndTime())) {
-			throw new IllegalArgumentException("指定した日時は既に予約されています。");
+
+			// 新規登録時に予約が重複している場合は業務エラー
+			throw new ReservationBusinessException("指定した日時は既に予約されています。");
 		}
 
 		// 登録日時・更新日時を現在日時で設定
@@ -99,7 +78,7 @@ public class ReservationService {
 	 */
 	public Reservation getReservationById(Integer id) {
 		return reservationRepository.findById(id)
-				.orElseThrow(() -> new IllegalArgumentException("予約IDが存在しません。"));
+				.orElseThrow(() -> new ReservationBusinessException("予約IDが存在しません。"));
 
 	}
 
@@ -110,29 +89,17 @@ public class ReservationService {
 	 */
 	public void updateReservation(Reservation reservation) {
 
-		// 予約者名の文字数チャック
-		if (reservation.getReserverName() != null && reservation.getReserverName().length() > 30) {
-			throw new IllegalArgumentException("予約者名は30文字以内で入力してください。");
+		// 更新対象の予約情報を取得
+		Reservation existingReservation = reservationRepository.findById(reservation.getReservationId())
+				.orElseThrow(() -> new ReservationBusinessException("予約が存在しません。"));
+
+		// 論理削除済み（削除フラグ１）の予約を更新させない
+		if (Integer.valueOf(1).equals(existingReservation.getDeletedFlag())) {
+			throw new ReservationBusinessException("この予約は既に削除されています。");
 		}
 
-		// 過去日付チェック
-		if (reservation.getReservationDate().isBefore(LocalDate.now())) {
-			throw new IllegalArgumentException("過去日付の予約はできません。");
-		}
-
-		// 終了時間が開始時間よりあとであることのチェック
-		if (!reservation.getReservationEndTime().isAfter(reservation.getReservationStartTime())) {
-			throw new IllegalArgumentException("終了時間は開始時間より後を入力してください。");
-		}
-
-		// 現在時刻より前の予約チェック
-		LocalDateTime reservationLocalDateTime = LocalDateTime.of(reservation.getReservationDate(),
-				reservation.getReservationStartTime());
-
-		// 更新対象自身を除外して重複予約をチェック
-		if (reservationLocalDateTime.isBefore(LocalDateTime.now())) {
-			throw new IllegalArgumentException("現在時刻より前の予約はできません。");
-		}
+		// 予約情報のチェック
+		validateReservation(reservation);
 
 		// 更新時の重複予約チェック
 		if (reservationRepository.existsOverlappingReservationForUpdate(
@@ -142,13 +109,9 @@ public class ReservationService {
 				reservation.getReservationEndTime(),
 				reservation.getReservationId())) {
 
-			throw new IllegalArgumentException(
-					"指定した日時は既に予約されています。");
+			// 更新時に予約が重複している場合は業務エラー
+			throw new ReservationBusinessException("指定した日時は既に予約されています。");
 		}
-
-		// 更新対象の予約情報を取得
-		Reservation existingReservation = reservationRepository.findById(reservation.getReservationId())
-				.orElseThrow(() -> new IllegalArgumentException("予約が存在しません。"));
 
 		// 画面で編集された内容を既存の予約情報へ設定
 		existingReservation.setReservationDate(reservation.getReservationDate());
@@ -174,7 +137,12 @@ public class ReservationService {
 	public void deleteReservation(Integer reservationid) {
 		// 削除対象の予約情報を取得
 		Reservation reservation = reservationRepository.findById(reservationid)
-				.orElseThrow(() -> new IllegalArgumentException("予約が存在しません。"));
+				.orElseThrow(() -> new ReservationBusinessException("予約が存在しません。"));
+
+		// 削除済みの予約は再度削除できないようにする
+		if (Integer.valueOf(1).equals(reservation.getDeletedFlag())) {
+			throw new ReservationBusinessException("この予約は既に削除されています。");
+		}
 
 		reservation.setDeletedFlag(1);
 		reservation.setUpdatedAt(LocalDateTime.now());
@@ -182,6 +150,51 @@ public class ReservationService {
 		// 論理削除した予約情報をDBへ保存
 		reservationRepository.save(reservation);
 
+	}
+
+	/**
+	 * 予約情報の共通業務チェック
+	 * 新規登録・更新で共通して使用 
+	 *
+	 * @param reservation チェック対象の予約情報
+	 */
+
+	private void validateReservation(Reservation reservation) {
+
+		// 予約者名の文字数チェック
+		if (reservation.getReserverName() != null
+				&& reservation.getReserverName().length() > 30) {
+
+			throw new ReservationBusinessException(
+					"予約者名は30文字以内で入力してください。");
+		}
+
+		// 過去日付チェック
+		if (reservation.getReservationDate().isBefore(LocalDate.now())) {
+
+			throw new ReservationBusinessException(
+					"過去日付の予約はできません。");
+		}
+
+		// 終了時間は開始時間より後であることをチェック
+		if (!reservation.getReservationEndTime()
+				.isAfter(reservation.getReservationStartTime())) {
+
+			throw new ReservationBusinessException(
+					"終了時間は開始時間より後を入力してください。");
+		}
+
+		// 予約開始日時を生成
+		LocalDateTime reservationLocalDateTime = LocalDateTime.of(
+				reservation.getReservationDate(),
+				reservation.getReservationStartTime());
+
+		// 現在時刻より前の予約チェック
+		if (reservationLocalDateTime.isBefore(LocalDateTime.now())) {
+
+			throw new ReservationBusinessException(
+					"現在時刻より前の予約はできません。");
+		}
 	}
 
 }

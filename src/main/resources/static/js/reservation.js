@@ -8,7 +8,7 @@
 
 		document.getElementById("detailReservationId").value = reservationId;
 		document.getElementById("detailReservationDate").value = link.getAttribute("data-date");
-		document.getElementById("detailMeetingRoomName").value = link.getAttribute("data-room");
+//		document.getElementById("detailMeetingRoomName").value = link.getAttribute("data-room");
 		document.getElementById("detailRoomId").value = link.getAttribute("data-room-id");
 		document.getElementById("detailMeetingTitle").value = link.getAttribute("data-title");
 		document.getElementById("detailReservationStartTime").value = link.getAttribute("data-start");
@@ -19,7 +19,9 @@
 		
 			// モーダルを開くたび編集不可の状態へ戻す
 			document.getElementById("detailReservationDate").readOnly = true;
-			document.getElementById("detailMeetingRoomName").readOnly = true;
+//			document.getElementById("detailMeetingRoomName").readOnly = true;
+			// 会議室のプルダウンを選択不可を実装
+			document.getElementById("detailRoomId").disabled = true;
 			document.getElementById("detailMeetingTitle").readOnly = true;
 			// selectタグのためdisabledを使用
 			document.getElementById("detailReservationStartTime").disabled = true;
@@ -41,6 +43,8 @@
 	 */
 	function enableEdit() {
 		document.getElementById("detailReservationDate").removeAttribute("readonly");
+		// 編集モードでは会議室を変更可能を実装
+		document.getElementById("detailRoomId").disabled = false;
 		document.getElementById("detailMeetingTitle").removeAttribute("readonly");
 		// 時間のプルダウンを選択可能にする
 		document.getElementById("detailReservationStartTime").disabled = false;

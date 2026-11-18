@@ -17,12 +17,21 @@
 <button type="button" class="reservation-button" onclick="document.getElementById('reservationDialog').showModal()">予約</button>
 </div>
 
-<!-- エラーメッセージ -->
+<!-- エラーメッセージ (既存のサービス層)-->
 <p style="color: red" th:if="${errorMessage}" th:text="${errorMessage}"></p>
+
+<!-- 複数の入力エラーを表示 -->
+<ul th:if="${errorMessages}"
+    style="color: red; list-style: none; padding-left: 0;">
+    <li th:each="message : ${errorMessages}"
+        th:text="${message}">
+    </li>
+</ul>
 
 <p th:if="${#lists.isEmpty(reservationList)}">
 	該当する予約はありません。
 </p>
+
 <!-- 予約一覧 -->
 <table border="1" class="reservation-table" th:if="${!#lists.isEmpty(reservationList)}">
 
@@ -111,26 +120,30 @@
 	<input type="text" id="detailReservationId" name="reservationId" readonly><br>
 	
 	<label>予約日</label>
-	<input type="date" id="detailReservationDate" name="reservationDate" readonly><br>
+	<input type="date" id="detailReservationDate" name="reservationDate" readonly required><br>
 	
 	<label>会議室</label>
-	<input type="text" id="detailMeetingRoomName" name="meetingRoomName" readonly><br>
-	<input type="hidden" id="detailRoomId" name="roomId">
+	<select id="detailRoomId" name="roomId" disabled required>
+		<option th:each="room : ${roomList}"
+				th:value="${room.roomId}"
+				th:text="${room.roomName}">
+		</option>
+	</select><br>
 	
 	<label>会議タイトル</label>
-	<input type="text" id="detailMeetingTitle" name="meetingTitle" readonly><br>
+	<input type="text" id="detailMeetingTitle" name="meetingTitle" readonly required><br>
 	
 	<label>開始時間</label>
-	<select id="detailReservationStartTime" name="reservationStartTime" disabled></select><br>
+	<select id="detailReservationStartTime" name="reservationStartTime" disabled required></select><br>
 	
 	<label>終了時間</label>
-	<select id="detailReservationEndTime" name="reservationEndTime" disabled></select><br>
+	<select id="detailReservationEndTime" name="reservationEndTime" disabled required></select><br>
 	
 	<label>チーム名</label>
 	<input type="text" id="detailReservationTeamName" name="teamName" readonly><br>
 	
 	<label>予約者名</label>
-	<input type="text" id="detailReserverName" name="reserverName" readonly><br>
+	<input type="text" id="detailReserverName" name="reserverName" readonly required maxlength="30"><br>
 
 	<div class="detail-dialog-buttons">
 	<button type="button" id="editButton" class="detail-button" onclick="enableEdit()">編集</button>
