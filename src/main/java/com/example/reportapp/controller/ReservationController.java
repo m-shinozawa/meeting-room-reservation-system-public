@@ -1,10 +1,9 @@
-package com.example.reportapp;
+package com.example.reportapp.controller;
 
 import java.util.List;
 
 import jakarta.validation.Valid;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -24,12 +23,21 @@ import com.example.reportapp.service.ReservationService;
 public class ReservationController {
 
 	//会議室マスタ
-	@Autowired
-	private MeetingRoomRepository roomRepository;
+	private final MeetingRoomRepository roomRepository;
 
 	//サービス層
-	@Autowired
-	private ReservationService reservationService;
+	private final ReservationService reservationService;
+
+	/**
+	 * コンストラクタインジェクション
+	 *
+	 * @param roomRepository 会議室マスタのRepository
+	 * @param reservationService 予約処理のService
+	 */
+	public ReservationController(MeetingRoomRepository roomRepository, ReservationService reservationService) {
+		this.roomRepository = roomRepository;
+		this.reservationService = reservationService;
+	}
 
 	/**
 	 * 予約一覧画面を表示
@@ -168,7 +176,7 @@ public class ReservationController {
 
 		} catch (ReservationBusinessException e) {
 			// 業務エラーメッセージを表示させる
-			model.addAttribute("erroeMessage", e.getMessage());
+			model.addAttribute("errorMessage", e.getMessage());
 			// 一覧画面に表示させるデータを取得して表示させる
 			return showReservationPage(model);
 

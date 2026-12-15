@@ -4,18 +4,27 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.example.reportapp.entity.Reservation;
 import com.example.reportapp.exception.ReservationBusinessException;
+import com.example.reportapp.repository.MeetingRoomRepository;
 import com.example.reportapp.repository.ReservationRepository;
 
 @Service
 public class ReservationService {
+	private final ReservationRepository reservationRepository;
+	private final MeetingRoomRepository roomRepository;
 
-	@Autowired
-	private ReservationRepository reservationRepository;
+	/**
+	 * コンストラクタインジェクション
+	 * @param reservationRepository
+	 */
+
+	public ReservationService(ReservationRepository reservationRepository, MeetingRoomRepository roomRepository) {
+		this.reservationRepository = reservationRepository;
+		this.roomRepository = roomRepository;
+	}
 
 	/**
 	 * 予約一覧を取得する
@@ -194,6 +203,16 @@ public class ReservationService {
 
 			throw new ReservationBusinessException(
 					"現在時刻より前の予約はできません。");
+		}
+
+		/**
+		 * 会議室マスタの存在チェック
+		 * 画面から指定された会議室IDが、会議室マスタに存在するか確認する。
+		 */
+		if (!roomRepository.existsById(reservation.getRoomId())) {
+
+			throw new ReservationBusinessException(
+					"指定された会議室は存在しません。");
 		}
 	}
 
